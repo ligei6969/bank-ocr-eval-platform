@@ -18,9 +18,15 @@ from fastapi.testclient import TestClient
 DATA_DIR = Path(__file__).resolve().parents[1] / "data/processed/bank_card"
 
 # 仓库只带每个分桶 0001–0003 三张样例，完整数据集由 scripts/generate_data.py 生成。
-# 因此按实际存在的文件参数化，而不是写死 1..100 —— 否则新克隆下来的仓库会有一半用例失败。
-NORMAL_IMAGES = sorted((DATA_DIR / "normal").glob("bank_card_*.png"))
-OCCLUSION_IMAGES = sorted((DATA_DIR / "occlusion").glob("bank_card_*.png"))
+# 缺样本时跳过而不是失败：新克隆的仓库不该因为没跑生成脚本就红一片。
+MISSING_SAMPLE_HINT = "缺少样例图片，先跑 scripts/generate_data.py 生成完整数据集"
+
+
+def _sample(kind: str, index: int) -> Path:
+    path = DATA_DIR / kind / f"bank_card_{index:04d}.png"
+    if not path.exists():
+        pytest.skip(f"{MISSING_SAMPLE_HINT}：{path.relative_to(DATA_DIR.parents[1])}")
+    return path
 
 
 @pytest.mark.parametrize(
@@ -36,16 +42,16 @@ def test_readable_fields_do_not_hide_geometry_defects(kind, index, reason):
     assert reason in reasons
 
 
-@pytest.mark.parametrize("image", NORMAL_IMAGES, ids=lambda path: path.stem)
-def test_normal_artwork_is_not_reported_as_obstruction_or_rotation(image):
-    quality = check_image_quality(str(image))
+@pytest.mark.parametrize("index", range(1, 101))
+def test_normal_artwork_is_not_reported_as_obstruction_or_rotation(index):
+    quality = check_image_quality(str(_sample("normal", index)))
     assert "image_rotated" not in quality["quality_reasons"]
     assert "image_occluded" not in quality["quality_reasons"]
 
 
-@pytest.mark.parametrize("image", OCCLUSION_IMAGES, ids=lambda path: path.stem)
-def test_current_solid_occlusion_dataset_cannot_auto_pass(image):
-    quality = check_image_quality(str(image))
+@pytest.mark.parametrize("index", range(1, 101))
+def test_current_solid_occlusion_dataset_cannot_auto_pass(index):
+    quality = check_image_quality(str(_sample("occlusion", index)))
     fields = parse_bank_card_fields("\n".join(MOCK_OCR_TEXT))
     assert "image_occluded" in quality["quality_reasons"]
     assert review_bank_card_with_reasons(fields, quality)[0] != "pass"

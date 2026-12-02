@@ -622,7 +622,10 @@ reports/review_records.db
 python -m pytest -v
 ```
 
-当前全量测试结果为 **1581 passed / 0 failed / 0 errors**。
+当前全量测试结果为 **1664 passed / 0 failed / 0 errors**（约 120 秒）。
+
+仓库只带每个分桶 `0001–0003` 三张样例图，完整数据集要用 `scripts/generate_data.py` 生成。
+没生成时，依赖 `0004` 及以后样本的用例会跳过而不是失败（约 194 项），跳过的原因会打印在报告里。
 
 **全部离线可跑，不需要任何 API key。** AI 服务侧默认走确定性序列，
 需要真实模型时必须显式加 `--live`。普通 pytest 会清理外部 `OCR_MODE` 环境变量
