@@ -12,7 +12,7 @@
 
 上图是这套测试体系的整体设计：自动化回归、PaddleOCR 效果评估、本机压测和问题追踪分别在做什么。图中的数字是制图时的记录，最新数据以上面的为准。
 
-仓库带了完整标注和 21 张样例图，`replay` 模式不需要图片就能跑；完整 900+ 样本用 `scripts/generate_data.py` 生成。
+仓库带了完整标注、21 张银行卡样例和 8 张身份证样例，`replay` 模式不需要图片就能跑；完整的 900+ 样本用 `scripts/generate_data.py` 生成。
 
 ## 从评测工作台开始
 
@@ -674,7 +674,6 @@ python -m scripts.record_ocr_snapshot --verify       # 重跑并 diff，不覆�
 
 评测默认使用 OCR 快照作为字段输入（`--no-ocr-snapshot` 可切回标注真值做对照）。
 
-
 ## OCR 小规模评估
 
 项目提供银行卡 OCR 评估脚本：
@@ -1088,6 +1087,5 @@ uvicorn app.main:app --host 127.0.0.1 --port 8001
 ```
 
 注意：`$env:OCR_MODE="paddle"` 是 PowerShell 语法，在 cmd / Anaconda Prompt 中会报“文件名、目录名或卷标语法不正确”。cmd 中应使用 `set OCR_MODE=paddle`。
-
 
 审查中发现的问题与对应修复见 [审查问题修复验证](docs/审查问题修复验证.md)。离线基线通过不代表真实 AI 服务可用。
