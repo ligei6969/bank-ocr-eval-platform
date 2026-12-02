@@ -46,9 +46,6 @@ REGISTRY = ROOT / "docs" / "baseline_numbers.yml"
 CHECKED_FILES: tuple[str, ...] = (
     "README.md",
     "docs/项目交接文档.md",
-    "docs/项目验收报告.md",
-    "docs/PR_描述.md",
-    "docs/项目使用方法、亮点与成果.md",
     "docs/审查问题修复验证.md",
     "docs/CTE主动测试演进审核.md",
     "docs/SQLite写锁修复验证.md",

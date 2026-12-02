@@ -6,7 +6,7 @@
 * 回归门禁在**方向**上是否正确（越高越好 vs 越低越好），阈值是否卡在 5%；
 * judge 的偏差行为是否符合预期（编造阈值要被抓、空答复要得 0）。
 
-其中「指标退化 >5% 时返回告警」是任务书点名的验收项。
+其中「指标退化 >5% 时返回告警」是明确列出的验收项。
 """
 
 from __future__ import annotations
@@ -197,7 +197,7 @@ def test_golden_summary_reports_its_provenance() -> None:
     assert summary["balance"]
 
 
-# ── 回归门禁（任务书点名的验收项）────────────────────────────────────────────
+# ── 回归门禁（明确列出的验收项）──────────────────────────────────────────────
 
 def test_regression_flags_a_drop_beyond_tolerance() -> None:
     baseline = {"tools.sequence_accuracy": 1.0}

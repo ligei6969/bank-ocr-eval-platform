@@ -1,7 +1,5 @@
 # P1 开发报告：从 RAG 解释器到可测 Agent
 
-> 对应任务书：`docs/WorkBuddy_P1_Agent开发提示词.md`
-> 背景设计：`docs/AI智能审核融合方案.md` 第九节
 > 上一阶段：`docs/AI复核助手接入说明.md`（P0）
 
 ---
@@ -222,19 +220,19 @@ P0 的事实层是 `ReviewExplainer` 的私有方法。P1 的 Agent 需要同一
 | **Agent 接进管理端 UI** | 未做 | `/agent/explain` 已可用，但前端仍渲染 P0 的解释结构。接进去要新增 trace / 预算面板，超出本阶段「平台主链路零侵入」的范围，且前端改动属独立工作面 |
 | **真实模型端到端** | 未验证 | 本机没有可用的 LLM key，`--live` 只验证了「无 key 时友好提示」这条分支。`cassette` 的 live 录制路径有测试覆盖（用假模型），但真实 provider 的协议兼容性未实测 |
 | **成本指标** | 未接入 | token 计量是字符估算（`LLMClient` 协议拿不到 provider 的 usage），所以 baseline 里没有成本项。要真做需要扩展 LLM 客户端协议以回传 usage |
-| **`/metrics` 与 Prometheus** | 未做 | 属 P3，任务书未要求 |
-| **双判与 `llm_override` 落库** | 未做 | 属 P2，且任务书明确禁止本阶段让 Agent 改判 |
+| **`/metrics` 与 Prometheus** | 未做 | 属 P3，本阶段未要求 |
+| **双判与 `llm_override` 落库** | 未做 | 属 P2，本阶段不让 Agent 改判 |
 
 ---
 
 ## 六、怎么跑
 
 ```bash
-# 全量测试（Windows 沙箱内需关掉安全删除垫片，见下）
-CODEBUDDY_SAFE_DELETE_ENABLED=0 python -m pytest -q          # 647 passed
+# 全量测试
+python -m pytest -q          # 647 passed
 
 # 只看 AI 服务
-CODEBUDDY_SAFE_DELETE_ENABLED=0 python -m pytest ai_service/tests -q   # 260 passed
+python -m pytest ai_service/tests -q   # 260 passed
 
 # Agent 冒烟（离线，走确定性工具序列）
 python -m ai_service --agent
@@ -245,11 +243,6 @@ python -m ai_service --live
 # 评测 + 回归门禁（离线；退化超 5% 返回 1）
 python -m scripts.evaluate_ai_review --calibrate --allure
 ```
-
-> **Windows 环境提示**：若出现 `Path.unlink` / `SHFileOperationW` 相关 teardown 报错，
-> 加 `CODEBUDDY_SAFE_DELETE_ENABLED=0`。这是沙箱垫片把 `Path.unlink` 改道到回收站
-> 导致的（非系统盘上 `SHFileOperationW` 返回 0x2），与本项目代码无关；
-> 正常命令行环境不需要该变量。
 
 ---
 
@@ -281,7 +274,7 @@ judge 校准（离线确定性 judge，10 条占位标注）
 ## 八、P1.5 收口：真实模型链路与成本
 
 P1 报告第五节自陈了两个缺口，其中「真实模型端到端未验证」和「成本是字符估算」
-最影响面试。本阶段专门收掉它们。
+是最该先补的两项。本阶段专门收掉它们。
 
 ### 8.1 收掉了什么
 
@@ -355,7 +348,7 @@ live 评测（40 条 golden）  cost.avg_tokens=499.325   provider_usage_rate=1.
 - **真实 provider 未实测**：需要一个 key。命令已写在 `ai_service/README.md` 第 5 小节，
   跑完把「本地协议靶子」换成实际模型名与数字即可。
   **没有真跑过的数字不填** —— 一份写着「已验证」但数字是编的报告，
-  比诚实地标着「未验证」糟糕得多。
+  比明确标着「未验证」糟糕得多。
 - **人工结论标注**（P1.5 任务 3，可选）：决策层指标的前置输入，
   需要**人**来标，不是代码能补的。它同时是 P2.3 的前置。
 - **成本指标只覆盖 Agent 路径**：`--live` 会报出解释链路的当次合计用量，

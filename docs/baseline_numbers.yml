@@ -10,14 +10,13 @@
 schema_version: 1
 
 current:
-  passed: 1642
-  recorded_at: "2026-10-13"
-  evidence: reports/test-artifacts/mutation-gap-regressions/full-regression.txt
+  passed: 1664
+  recorded_at: "2026-10-24"
+  evidence: docs/evaluation-platform.md
   note: >
-    补上变异测试暴露的断言缺口后的全量回归：新增
-    ai_service/tests/test_mutation_gaps.py（24 条），把三处「换了实现
-    也不会红」的地方钉住 —— 确定性路径的停止原因、预算上限的区间、
-    安全闸门整类失效。上一基线 1614。
+    评测核心重构完成后的全量回归，耗时 120.76 秒，分组数据见
+    docs/evaluation-platform.md 的「本次验证」一节。CI 每次 push 都会
+    重跑同一套 pytest，因此这个数字可随时复核。上一基线 1642。
 
 # ── 历史快照（不追改，不参与对账）─────────────────────────────────────────
 # 每一项写清楚「当时是什么状态」，避免读者把历史数字当当前基线。
@@ -29,22 +28,22 @@ snapshots:
 
   - at: "2026-06-15"
     passed: 136
-    where: modedify_log.md（V1.2.1 面试冻结版）
+    where: modedify_log.md（V1.2.1 冻结版，未随仓库发布）
     why: 最早的完整记录口径
 
   - at: "2026-09-26"
     passed: 1011
-    where: docs/下一步开发计划.md
+    where: 原计划稿（未随仓库发布）
     why: P4 多轮会话交付后的基线
 
   - at: "2026-09-27"
     passed: 1052
-    where: docs/项目现状总结.md、docs/CTE开发报告.md
+    where: docs/CTE开发报告.md
     why: CTE 开工前
 
   - at: "2026-09-27"
     passed: 1263
-    where: docs/项目现状总结.md 的补注
+    where: 原现状总结的补注（未随仓库发布）
     why: 交接文档当时引用的「当前基线」
 
   - at: "2026-09-28"
@@ -54,12 +53,12 @@ snapshots:
 
   - at: "2026-09-28"
     passed: 1534
-    where: docs/审查问题修复验证.md、docs/项目验收报告.md、docs/PR_描述.md
+    where: docs/审查问题修复验证.md
     why: 审查修复（EVT-006/007）完成后
 
   - at: "2026-09-28"
     passed: 1539
-    where: docs/项目使用方法、亮点与成果.md、README.md
+    where: README.md
     why: 登录会话修复（+5）后
 
   - at: "2026-09-29"

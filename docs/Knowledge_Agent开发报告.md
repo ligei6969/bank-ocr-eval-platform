@@ -1,8 +1,6 @@
 # P2.1 开发报告：银行业务知识客服 Agent
 
-> 目标岗位：**AI 应用开发** 与 **Agent 测试开发**。
-> 设计依据：`docs/下一步开发计划.md` 第三节、`docs/AI智能审核融合方案.md` 第十节。
-> 上一阶段交付：`docs/P1_Agent开发报告.md`（P1 / P1.5 已完成）。
+> 上一阶段交付：[`P1_Agent开发报告.md`](P1_Agent开发报告.md)（P1 / P1.5 已完成）。
 
 ---
 
@@ -49,7 +47,7 @@ ai_service/
 | `explain.py` 的 `to_citation` / `split_labeled_sections` | `api.py` 挂载客服路由 | 四个测试文件 + 越界问题集 |
 | `AgentBudget`（`KnowledgeBudget` 直接继承） | — | — |
 
-**只做了一处小重构**（任务书允许的那一处）：把循环的**机制**抽进 `loop.py`。
+**只做了一处小重构**（范围内允许的那一处）：把循环的**机制**抽进 `loop.py`。
 
 抽的是机制：token 记账、文本截断、观察摘要。
 **没抽**的是策略：什么时候转人工、什么算越界、证据够了没有 ——
@@ -196,7 +194,7 @@ ai_service/
 
 ---
 
-## 六、验收对照（任务书 3.7）
+## 六、验收对照
 
 | 验收项 | 状态 | 证据 |
 | --- | --- | --- |
@@ -251,7 +249,7 @@ curl -s -X POST http://127.0.0.1:8100/knowledge/ask \
 ## 九、P4 补记：多轮会话记忆
 
 > 本节是 P2.1 交付之后的补记 —— 同一个客服 surface 增加了多轮能力。
-> 完整方案见 `docs/下一步开发计划.md` 第七节，用法见 `ai_service/README.md`。
+> 用法见 [`ai_service/README.md`](../ai_service/README.md)。
 
 ### 9.1 交付内容
 

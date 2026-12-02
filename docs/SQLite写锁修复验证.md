@@ -1,6 +1,6 @@
 # SQLite 写锁并发失败：修复与验证（2026-10-03）
 
-修复对象：[压力测试报告](../reports/test-artifacts/pressure/20260929-压力测试报告.md) 结论 1 与其「下一步」第一条 ——
+修复对象：压力测试报告 结论 1 与其「下一步」第一条 ——
 mock OCR 下 40 / 80 并发的 `sqlite3.OperationalError: database is locked`。
 本报告记录**复现、根因、改动、修复后同脚本复测**，以及本方案没有解决的部分。
 
@@ -38,9 +38,9 @@ sqlite3.OperationalError: database is locked
 ### 一次没复现出来的尝试（留着，因为它说明复现要贴着真实负载）
 
 先写过一个直接压落库路径的最小复现
-（[repro_write_lock.py](../reports/test-artifacts/sqlite-concurrency/repro_write_lock.py)）：
+（repro_write_lock.py）：
 8 / 40 / 80 个线程各写 12 条，**0 失败**
-（[输出](../reports/test-artifacts/sqlite-concurrency/before.txt)）。
+（输出）。
 
 差在哪：它绕过了 HTTP 与质检，库也一直很小，写事务短、锁窗口窄，
 所以复现不出来。**这不是「缺陷不存在」，是复现条件不对。**
@@ -129,10 +129,10 @@ commit 与 close 之后才释放：不覆盖提交的话，两个线程仍会在
 （修复前那份报告写的是「成功响应没有发现缺失记录；不能由此推断失败请求也有
 完整审计记录」—— 修复后失败请求数为 0，这个不确定性消失了。）
 
-证据：修复前 [report.json](../reports/test-artifacts/pressure/20261003-023642-mock-cpu/report.json) ·
-[server.log](../reports/test-artifacts/pressure/20261003-023642-mock-cpu/server.log)；
-修复后 [report.json](../reports/test-artifacts/pressure/20261003-024200-mock-cpu/report.json) ·
-[server.log](../reports/test-artifacts/pressure/20261003-024200-mock-cpu/server.log)。
+证据：修复前 report.json ·
+server.log；
+修复后 report.json ·
+server.log。
 
 ## 五、新增的 11 条测试守的是什么
 
@@ -157,7 +157,7 @@ commit 与 close 之后才释放：不覆盖提交的话，两个线程仍会在
 `test_existing_review_database_is_migrated`（老库缺列要自动补上）原样保留并通过 ——
 这正是「建库只跑一次」最容易踩坏的地方。
 
-## 六、这份修复没有解决什么（诚实边界）
+## 六、这份修复没有解决什么
 
 1. **排队只覆盖单进程。** 本次压测是单 Uvicorn worker。多 worker /
    多进程时各进程有自己的写锁，仍然只能靠 SQLite 的 busy timeout。

@@ -10,7 +10,7 @@
 
 ![测试体系与验证路径](docs/bank_ocr_test_system.png)
 
-上图是这套测试体系的整体设计：自动化回归、PaddleOCR 效果评估、本机压测和问题追踪分别在做什么。图里的数字是画图时那一轮的记录，最新数据以上面的为准。
+上图是这套测试体系的整体设计：自动化回归、PaddleOCR 效果评估、本机压测和问题追踪分别在做什么。图中的数字是制图时的记录，最新数据以上面的为准。
 
 仓库带了完整标注和 21 张样例图，`replay` 模式不需要图片就能跑；完整 900+ 样本用 `scripts/generate_data.py` 生成。
 
@@ -94,7 +94,7 @@ python -m scripts.evaluation compare <baseline_id> <candidate_id>
 > 口径修正：旧 CTE 的预测复制了已知事件的预期，只能算历史预期回放。新主动发现入口 `python -m scripts.discover_cte` 才通过独立模型请求与数据白名单冻结预测。**回归测试的价值在于修复前 FAIL**，而不是
 > 「pytest 通过」—— 一个永远 `assert True` 的测试同样通过，但它不是资产。
 
-细节与诚实清单见 [`test_evolution/README.md`](test_evolution/README.md)。
+细节与已知边界见 [`test_evolution/README.md`](test_evolution/README.md)。
 
 主动演进的审核结论与 CMD 命令见 [CTE 主动测试演进使用说明](docs/CTE主动测试演进使用说明.md)。当前实现知识层迭代；未执行模型微调，也未宣称已证明经验能提高泛化能力。
 
@@ -268,18 +268,19 @@ test_evolution/     CTE：失败 → 测试资产的演进闭环（孵化器，�
   ocr_snapshot.py  真实 OCR 的录制/回放（CTE-2：让评测用上真实字段）
   ocr_report.py    字段错误率基线（CTE-5）
   pipeline.py      闭环编排
-  README.md        CTE 的设计、边界与诚实清单
+  README.md        CTE 的设计与边界
 docs/baseline_migrations/  基线口径变更的记录（001 真实 OCR / 002 严重度优先 / 003 全量扩样）
 
 tests/              pytest 测试（平台侧 562 项；CTE 侧另见 test_evolution/tests，140 项）
 data/               测试数据、标注数据、生成数据
 reports/            测试输出、临时上传文件、OCR 模型缓存
 scripts/            数据生成、处理与评测脚本（含 run_cte.py）
-docs/               方案文档、阶段开发报告、人工标注操作手册
-  项目交接文档.md   ← **接手先读这个**（怎么跑、东西在哪、坑在哪）
-  项目现状总结.md   这是什么 / 做完什么 / 诚实的自我评价
-  CTE开发报告.md    P5 的完整记录
+docs/               设计文档与验证记录
+  项目交接文档.md    ← **接手先读这个**（怎么跑、东西在哪、坑在哪）
+  evaluation-platform.md  评测核心的架构、状态机与接口
+  SQLite写锁修复验证.md   并发写锁问题的复现、根因与复测
   ocr_field_error_rates.md  全量 2100 张的字段错误率基线
+  CTE开发报告.md    CTE 各阶段的实现与结果
 ```
 
 ## 环境准备
@@ -596,7 +597,7 @@ GET /review-records?doc_type=bank_card&review_result=review
 reports/review_records.db
 ```
 
-该数据库属于本地运行时文件，已经通过 `.gitignore` 排除，不提交到 Git。SQLite 适合当前单机测试和面试演示，不适合作为生产级银行系统的高并发审核存储。
+该数据库属于本地运行时文件，已经通过 `.gitignore` 排除，不提交到 Git。SQLite 适合当前单机测试和演示，不适合作为生产级银行系统的高并发审核存储。
 
 并发写入上做了三件事：建表 / 建索引语句对每个库文件**只执行一次**（原先挂在每次读写之前，是 40 / 80 并发下 `database is locked` 的主因）、写连接在**进程内排队**、新库启用 **WAL** 并把 busy timeout 提到 30 秒。只读连接不排队，因此 WAL 的读并发不会被写队列挡住。实测 mock OCR 下 40 / 80 并发由 73 次失败降为 0，40 并发 P95 由 5073 ms 降到 712 ms。**排队只覆盖单进程** —— 多 worker 部署仍依赖 SQLite 自身的忙等待，这一点没有假装解决；完整证据与边界见 [SQLite 写锁修复验证](docs/SQLite写锁修复验证.md)。
 
@@ -621,7 +622,7 @@ reports/review_records.db
 python -m pytest -v
 ```
 
-当前全量测试结果为 **1581 passed / 0 failed / 0 errors**，见 [最新完整输出](reports/test-artifacts/sqlite-concurrency/pressure-after.txt)。
+当前全量测试结果为 **1581 passed / 0 failed / 0 errors**。
 
 **全部离线可跑，不需要任何 API key。** AI 服务侧默认走确定性序列，
 需要真实模型时必须显式加 `--live`。普通 pytest 会清理外部 `OCR_MODE` 环境变量
@@ -673,8 +674,6 @@ python -m scripts.record_ocr_snapshot --verify       # 重跑并 diff，不覆�
 
 评测默认使用 OCR 快照作为字段输入（`--no-ocr-snapshot` 可切回标注真值做对照）。
 
-> Windows 上如果 teardown 报 `SHFileOperationW`，加环境变量
-> `CODEBUDDY_SAFE_DELETE_ENABLED=0` 再跑。
 
 ## OCR 小规模评估
 
@@ -862,7 +861,7 @@ rmdir /s /q reports\ocr-temp
 ## 项目限制
 
 - 当前项目是测试开发 Demo，用于展示影像审核测试思路，不是生产级银行业务系统。
-- SQLite 只适合单机测试、自动化验证和面试演示，不适合生产环境的并发、容灾和审计要求。
+- SQLite 只适合单机测试、自动化验证和演示，不适合生产环境的并发、容灾和审计要求。
 - mock OCR 用于稳定验证接口、字段解析和规则流程，不代表真实图片识别效果。
 - 真实 OCR 已在合成集上实测（100 张，字段准确率 100%，见「OCR 小规模评估」），
   但**合成集不含透视畸变/噪声/JPEG 压缩，比真实证件照简单得多** ——
@@ -870,7 +869,7 @@ rmdir /s /q reports\ocr-temp
 - Locust 默认 mock 模式结果仅代表接口流程性能基线，不代表真实 PaddleOCR 推理性能。
 - 项目没有实现生产级权限控制、数据加密、分布式存储、审批工作流和合规审计体系。
 
-**AI 能力层特有的边界**（这几条被刻意写在文档里而不是藏起来）：
+**AI 能力层特有的边界**：
 
 - ~~**两件事被数据缺口卡住，不是代码没写完**~~ —— **已解除（CTE-2，2026-09-27）**。
   此前 `fields` 是 labels.json 的**标注真值**、不是 OCR 实际输出，所以
@@ -926,7 +925,7 @@ CTE-5 扩到全量 **2100 张**，产出 [`docs/ocr_field_error_rates.md`](docs/
 丢弃严重度的实现背书**，于是缺陷一直是绿的 ——
 [`docs/baseline_migrations/002_severity_outranks_missing.md`](docs/baseline_migrations/002_severity_outranks_missing.md)。
 
-仍未解决的两项（都写在这里而不是藏起来）：
+仍未解决的两项：
 
 - **`id_number` 在真实 OCR 下上限是 2/10** —— 另外 8 张的文本里
   根本没有那串数字，这是 OCR 的局限，不是解析器能解决的。
@@ -1091,4 +1090,4 @@ uvicorn app.main:app --host 127.0.0.1 --port 8001
 注意：`$env:OCR_MODE="paddle"` 是 PowerShell 语法，在 cmd / Anaconda Prompt 中会报“文件名、目录名或卷标语法不正确”。cmd 中应使用 `set OCR_MODE=paddle`。
 
 
-本次审查修复与最新验收口径见 [审查问题修复验证](docs/审查问题修复验证.md)。离线基线通过不代表真实 AI 服务可用。
+审查中发现的问题与对应修复见 [审查问题修复验证](docs/审查问题修复验证.md)。离线基线通过不代表真实 AI 服务可用。

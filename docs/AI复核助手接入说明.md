@@ -172,7 +172,7 @@ curl -s localhost:8000/ai/status?probe=true -b cookies.txt | python -m json.tool
 ## 八、下一步（P0 之外）
 
 > P0 之后的分期已按「适配 AI 应用 / Agent 测试岗位」重排，详见
-> `docs/AI智能审核融合方案.md` 第九、十节。核心变化：先把固定流水线的 RAG
+> 核心变化：先把固定流水线的 RAG
 > 升级为**会调工具、多步决策的审核 Agent**并补齐测试体系（**P1 已完成**），
 > 再新增一条**银行业务知识客服 Agent**主线（一内核多产品面），最后补双判闭环与观测。
 
@@ -192,7 +192,6 @@ curl -s localhost:8000/ai/status?probe=true -b cookies.txt | python -m json.tool
 | P3 | 监控接入：AI 改判率、回滚率、`/metrics`；Agent trace 接入管理端 UI | 待定 |
 | P4 | 会话记忆 + MCP server | 待定 |
 
-具体任务拆解与自测要求见 `docs/下一步开发计划.md`（含 Knowledge Agent 子方案）。
 
 ---
 
@@ -201,7 +200,7 @@ curl -s localhost:8000/ai/status?probe=true -b cookies.txt | python -m json.tool
 ### 9.1 自动化回归
 
 ```bash
-CODEBUDDY_SAFE_DELETE_ENABLED=0 python -m pytest -q
+python -m pytest -q
 # 447 passed, 1 warning
 ```
 
@@ -209,11 +208,6 @@ CODEBUDDY_SAFE_DELETE_ENABLED=0 python -m pytest -q
 | --- | --- | --- |
 | `ai_service/tests` | 75 | 检索、解释编排、工具框架（含熔断/超时/降级） |
 | `tests` | 372 | 平台原有用例 + 新增 AI 相关 78 个 |
-
-> Windows 环境下若用 WorkBuddy 的沙箱终端运行，需要加 `CODEBUDDY_SAFE_DELETE_ENABLED=0`。
-> 该垫片会把 `Path.unlink` 改道到回收站，回收站在非系统盘上会抛
-> `SHFileOperationW 失败: 0x2`，导致 pytest 清理 `tmp_path` 失败并产生大量
-> 假 teardown error。**与本项目代码无关**，正常命令行环境无需该变量。
 
 ### 9.2 真实链路端到端
 
