@@ -1,0 +1,48 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+reports/allure-results/
+reports/locust/
+reports/pytest-tmp/
+reports/pytest-tmp-*/
+# 带自定义 --basetemp 的整轮跑（如 reports/pytest-tmp2/）同样是运行时产物
+reports/pytest-tmp*/
+# 整轮 pytest 的控制台输出，属运行时日志，不入库
+reports/full-run*.log
+reports/review_records.db
+reports/review_records.db-*
+reports/.session-secret
+reports/tmp_uploads/
+modedify_log.md
+data/processed/bank_card/*/*.png
+!data/processed/bank_card/*/bank_card_0001.png
+!data/processed/bank_card/*/bank_card_0002.png
+!data/processed/bank_card/*/bank_card_0003.png
+银行OCR测试平台_面试问题与参考答案_已补充.docx
+银行OCR测试平台_面试问题与参考答案.docx
+reports/test-documents/
+reports/cte-discovery/
+
+# CTE 的过程证据要入库（它们是审计轨迹），但 CTE 的临时报告不入库
+test_evolution/reports/
+
+# CTE-5：全量快照的中间产物与录制日志（正式快照在 data/annotations/）
+reports/ocr_outputs_full.json
+reports/cte5-record*.log
+# 错误率报告是**生成物**，正文在 docs/ocr_field_error_rates.md
+reports/ocr_field_error_rates.md
+reports/ocr_field_error_rates.csv
+reports/test-artifacts/pressure/*/review_records.db
+reports/test-report.html
+
+# 变异测试的原始产物（日志、逐条记录）。汇总报告
+# reports/MUTATION_REPORT.md 与 reports/MUTATION_AI_REPORT.md 是入库的，
+# 下面这些是每次重跑都会变的中间件，不入库。
+reports/mutjournal_*.jsonl
+reports/mut_ai_*.log
+reports/mut_*.log
+reports/post_*.log
+reports/mutation_*.json
+reports/evaluation-runs/

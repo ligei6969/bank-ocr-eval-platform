@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>身份证影像审核</title>
+    <link rel="stylesheet" href="/static/portal/portal.css" />
+  </head>
+  <body class="page-id-card">
+    <div class="portal-shell">
+      <aside class="sidebar" aria-label="用户端导航">
+        <a class="brand" href="/user" aria-label="Bank OCR 用户首页">
+          <span class="brand-code">BOCR</span>
+          <span class="brand-name">影像审核</span>
+        </a>
+        <nav class="side-nav">
+          <a class="nav-item" href="/user">
+            <span class="nav-index">01</span>
+            <span>首页</span>
+          </a>
+          <a class="nav-item" href="/user/bank-card">
+            <span class="nav-index">02</span>
+            <span>银行卡</span>
+          </a>
+          <a class="nav-item active" href="/user/id-card" aria-current="page">
+            <span class="nav-index">03</span>
+            <span>身份证</span>
+          </a>
+        </nav>
+        <form class="logout-form" method="post" action="/logout">
+          <button class="logout-button" type="submit">退出登录</button>
+        </form>
+        <p class="sidebar-note">USER<br />PORTAL</p>
+      </aside>
+
+      <main class="portal-main workbench-main">
+        <div class="workbench-grid id-workbench">
+          <section class="task-column id-task-column" aria-labelledby="idCardPageTitle">
+            <header class="task-header">
+              <a class="back-link" href="/user">返回业务首页</a>
+              <p class="eyebrow">ID CARD VERIFICATION</p>
+              <h1 id="idCardPageTitle">身份证影像审核</h1>
+              <p>分别上传身份证人像面和国徽面，提交完整证件审核。单张图片不超过 10 MiB，支持 JPG、JPEG、PNG。</p>
+            </header>
+
+            <div class="inline-notice" role="note">
+              <strong>双面独立识别</strong>
+              <p>请分别上传人像面和国徽面，系统会识别证件面并提示放置是否正确。</p>
+            </div>
+
+            <div class="id-upload-stack">
+              <section class="id-card-side-upload" aria-labelledby="idCardFrontHeading">
+                <div class="step-heading compact-heading">
+                  <span>01</span>
+                  <div>
+                    <h2 id="idCardFrontHeading">人像面</h2>
+                    <p>包含头像、姓名和身份证号码的一面</p>
+                  </div>
+                </div>
+                <label
+                  class="upload-zone id-card-zone interactive-upload"
+                  id="idCardFrontDropZone"
+                  for="idCardFrontFileInput"
+                >
+                  <input
+                    class="file-input"
+                    id="idCardFrontFileInput"
+                    type="file"
+                    name="front_file"
+                    accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                  />
+                  <span class="upload-kicker">PORTRAIT SIDE</span>
+                  <strong>选择或拖入人像面图片</strong>
+                  <span>JPG / JPEG / PNG · ≤ 10 MiB</span>
+                </label>
+                <div class="selected-file id-side-selected-file" id="idCardFrontSelectedFile" hidden>
+                  <div class="preview-box id-preview-box">
+                    <img id="idCardFrontPreview" alt="身份证人像面图片预览" />
+                  </div>
+                  <div class="file-details">
+                    <span>人像面文件</span>
+                    <strong id="idCardFrontFileName">--</strong>
+                  </div>
+                  <button class="secondary-button" id="idCardFrontRemoveButton" type="button">删除</button>
+                </div>
+              </section>
+
+              <section class="id-card-side-upload" aria-labelledby="idCardBackHeading">
+                <div class="step-heading compact-heading">
+                  <span>02</span>
+                  <div>
+                    <h2 id="idCardBackHeading">国徽面</h2>
+                    <p>包含国徽、签发机关和有效期限的一面</p>
+                  </div>
+                </div>
+                <label
+                  class="upload-zone id-card-zone interactive-upload"
+                  id="idCardBackDropZone"
+                  for="idCardBackFileInput"
+                >
+                  <input
+                    class="file-input"
+                    id="idCardBackFileInput"
+                    type="file"
+                    name="back_file"
+                    accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                  />
+                  <span class="upload-kicker">EMBLEM SIDE</span>
+                  <strong>选择或拖入国徽面图片</strong>
+                  <span>JPG / JPEG / PNG · ≤ 10 MiB</span>
+                </label>
+                <div class="selected-file id-side-selected-file" id="idCardBackSelectedFile" hidden>
+                  <div class="preview-box id-preview-box">
+                    <img id="idCardBackPreview" alt="身份证国徽面图片预览" />
+                  </div>
+                  <div class="file-details">
+                    <span>国徽面文件</span>
+                    <strong id="idCardBackFileName">--</strong>
+                  </div>
+                  <button class="secondary-button" id="idCardBackRemoveButton" type="button">删除</button>
+                </div>
+              </section>
+            </div>
+
+            <button class="primary-button task-submit" id="idCardSubmitButton" type="button" disabled>
+              提交双面审核
+            </button>
+            <p class="stage-note">两面图片将分别调用现有身份证审核接口，并生成独立 request_id。</p>
+          </section>
+
+          <section class="preview-stage id-result-stage" aria-label="身份证双面审核结果">
+            <header class="preview-header">
+              <div>
+                <p class="eyebrow">REVIEW STATUS</p>
+                <h2>双面处理状态</h2>
+              </div>
+              <span class="status-badge neutral" id="idCardResultStatus" data-state="idle">未提交</span>
+            </header>
+
+            <div class="id-stage-guide">
+              <div>
+                <span>01</span>
+                <strong>人像面</strong>
+                <p>确认头像、姓名与证件号码区域完整。</p>
+              </div>
+              <div>
+                <span>02</span>
+                <strong>国徽面</strong>
+                <p>确认国徽、签发机关与有效期限区域完整。</p>
+              </div>
+              <div>
+                <span>03</span>
+                <strong>提交审核</strong>
+                <p>系统会分别识别两张影像并汇总处理状态。</p>
+              </div>
+            </div>
+
+            <div class="id-side-results" id="idCardResult" data-state="idle" aria-live="polite">
+              <section class="id-side-result" id="idCardFrontResult" data-state="idle">
+                <div class="id-side-result-heading">
+                  <div>
+                    <span>01 / PORTRAIT</span>
+                    <strong>人像面</strong>
+                  </div>
+                  <span id="idCardFrontResultStatus">未提交</span>
+                </div>
+                <p id="idCardFrontResultMessage">请先上传人像面图片。</p>
+                <p class="result-meta" id="idCardFrontDetectedSideRow" hidden>
+                  实际识别 · <span id="idCardFrontDetectedSide"></span>
+                </p>
+                <p class="request-id" id="idCardFrontRequestRow" hidden>
+                  request_id · <span id="idCardFrontRequestId"></span>
+                </p>
+              </section>
+
+              <section class="id-side-result" id="idCardBackResult" data-state="idle">
+                <div class="id-side-result-heading">
+                  <div>
+                    <span>02 / EMBLEM</span>
+                    <strong>国徽面</strong>
+                  </div>
+                  <span id="idCardBackResultStatus">未提交</span>
+                </div>
+                <p id="idCardBackResultMessage">请先上传国徽面图片。</p>
+                <p class="result-meta" id="idCardBackDetectedSideRow" hidden>
+                  实际识别 · <span id="idCardBackDetectedSide"></span>
+                </p>
+                <p class="request-id" id="idCardBackRequestRow" hidden>
+                  request_id · <span id="idCardBackRequestId"></span>
+                </p>
+              </section>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script defer src="/static/portal/portal_security.js"></script>
+    <script defer src="/static/portal/user_id_card.js"></script>
+  </body>
+</html>

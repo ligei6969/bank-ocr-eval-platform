@@ -1,0 +1,33 @@
+.evaluation-main { max-width: 1500px; }
+.evaluation-main h1 { font-size: clamp(24px, 3vw, 34px); }
+.evaluation-main h2 { font-size: 19px; margin: 0 0 12px; }
+.evaluation-main p { color: var(--ink-soft); }
+.evaluation-main .page-header { padding: 32px; }
+.evaluation-section { padding: 28px 32px; border-top: 1px solid var(--line-strong); }
+.evaluation-form { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin-top: 18px; }
+.evaluation-form label { display: grid; gap: 8px; min-width: 145px; flex: 1; }
+.evaluation-form input, .evaluation-form select { min-height: 44px; width: 100%; border: 1px solid var(--line-strong); border-radius: 6px; padding: 9px 12px; background: var(--surface); color: var(--ink); }
+.evaluation-main button { min-height: 44px; padding: 9px 16px; cursor: pointer; }
+.evaluation-main button:disabled { opacity: .5; cursor: wait; }
+.evaluation-table-wrap { overflow-x: auto; }
+.evaluation-main table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
+.evaluation-main th, .evaluation-main td { padding: 14px 12px; border-bottom: 1px solid var(--line); vertical-align: top; white-space: nowrap; }
+.evaluation-main th { color: var(--ink-soft); font-weight: 500; background: var(--blue-pale); }
+.evaluation-main td small { display: block; color: var(--muted); margin-top: 4px; }
+.evaluation-main td button { margin: 0 6px 6px 0; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface); color: var(--blue-dark); }
+.evaluation-main pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface); padding: 20px; border: 1px solid var(--line); border-radius: 8px; max-height: 480px; overflow-y: auto; }
+.evaluation-main details { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.evaluation-main summary { cursor: pointer; overflow-wrap: anywhere; }
+.evaluation-main #message { min-height: 26px; padding: 0 32px; }
+.evaluation-main #results { max-height: 520px; overflow-y: auto; scrollbar-color: var(--line-strong) var(--canvas); }
+.evaluation-main #more { margin-top: 16px; }
+.evaluation-main .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.evaluation-main #message[data-error="true"] { color: var(--error); }
+.evaluation-main progress { width: 90px; accent-color: var(--blue); display: block; margin-top: 6px; }
+@media (max-width: 700px) {
+  .evaluation-section, .evaluation-main .page-header { padding: 24px 18px; }
+  .evaluation-main #message { padding: 0 18px; }
+  .evaluation-main .page-header { align-items: flex-start; flex-direction: column; gap: 16px; }
+  .evaluation-form label { min-width: 130px; }
+  .evaluation-form button { width: 100%; }
+}

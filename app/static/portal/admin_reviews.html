@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>管理员审核记录</title>
+    <link rel="stylesheet" href="/static/portal/portal.css" />
+  </head>
+  <body class="page-admin-reviews">
+    <div class="portal-shell">
+      <aside class="sidebar admin-sidebar" aria-label="管理员端导航">
+        <a class="brand" href="/admin/reviews" aria-label="Bank OCR 管理端">
+          <span class="brand-code">BOCR</span>
+          <span class="brand-name">审核控制台</span>
+        </a>
+        <nav class="side-nav">
+          <a class="nav-item" href="/admin/evaluations"><span>评测工作台</span></a>
+          <a class="nav-item active" href="/admin/reviews" aria-current="page">
+            <span class="nav-index">01</span>
+            <span>审核记录</span>
+          </a>
+          <a class="nav-item" href="/user">
+            <span class="nav-index">02</span>
+            <span>用户端</span>
+          </a>
+        </nav>
+        <form class="logout-form" method="post" action="/logout">
+          <button class="logout-button" type="submit">退出登录</button>
+        </form>
+        <p class="sidebar-note">ADMIN<br />PORTAL</p>
+      </aside>
+
+      <main class="portal-main admin-main">
+        <header class="page-header admin-page-header">
+          <div>
+            <p class="eyebrow">ADMIN REVIEW WORKSPACE</p>
+            <h1>审核记录</h1>
+            <p class="page-intro">查询数据库当前保存的影像审核记录。</p>
+          </div>
+          <span class="environment-tag admin-environment">
+            <span>环境</span>
+            <strong>本地开发</strong>
+          </span>
+        </header>
+
+        <section class="notice warning-notice" aria-label="权限与安全范围提示">
+          <strong>权限范围</strong>
+          <p>当前页面已限制管理员账号访问，但审核记录接口尚未完成接口级鉴权，仅用于本地开发与演示。</p>
+        </section>
+
+        <section class="admin-toolbar" aria-labelledby="filterHeading">
+          <div class="toolbar-heading">
+            <div>
+              <p class="section-number">01 / 筛选</p>
+              <h2 id="filterHeading">记录查询</h2>
+            </div>
+            <span class="status-badge neutral" id="adminReviewListStatus" data-state="idle">等待加载</span>
+          </div>
+
+          <form class="filter-grid" id="adminReviewFilterForm">
+            <label>
+              <span>证件类型</span>
+              <select id="adminDocTypeFilter" name="doc_type">
+                <option value="">全部类型</option>
+                <option value="bank_card">银行卡</option>
+                <option value="id_card">身份证</option>
+              </select>
+            </label>
+            <label>
+              <span>审核结果</span>
+              <select id="adminReviewResultFilter" name="review_result">
+                <option value="">全部结果</option>
+                <option value="pass">通过</option>
+                <option value="review">待复核</option>
+                <option value="reject">拒绝</option>
+                <option value="error">处理异常</option>
+              </select>
+            </label>
+            <div class="filter-actions">
+              <button class="primary-button filter-button" id="adminFilterButton" type="submit">查询</button>
+              <button class="outline-button filter-button" id="adminResetButton" type="button">重置</button>
+            </div>
+          </form>
+
+          <form class="request-lookup" id="adminRequestSearchForm">
+            <label class="request-search">
+              <span>request_id 精确查询</span>
+              <input
+                id="adminRequestIdSearch"
+                name="request_id"
+                type="search"
+                autocomplete="off"
+                placeholder="输入完整 request_id"
+              />
+            </label>
+            <button class="outline-button" type="submit">查看指定记录</button>
+          </form>
+        </section>
+
+        <section class="table-card" aria-labelledby="recordsHeading">
+          <div class="table-heading">
+            <div>
+              <p class="section-number">02 / 数据</p>
+              <h2 id="recordsHeading">审核记录列表</h2>
+            </div>
+            <p>数据来自现有审核记录接口，页面不提供修改或删除操作。</p>
+          </div>
+          <div class="table-message" id="adminReviewListMessage" role="status" aria-live="polite"></div>
+          <div class="table-wrap" id="adminReviewTableWrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>创建时间</th>
+                  <th>request_id</th>
+                  <th>证件类型</th>
+                  <th>文件名</th>
+                  <th>OCR 模式</th>
+                  <th>审核结果</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="adminReviewTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script defer src="/static/portal/portal_security.js"></script>
+    <script defer src="/static/portal/admin_reviews.js"></script>
+  </body>
+</html>

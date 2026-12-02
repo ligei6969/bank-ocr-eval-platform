@@ -1,0 +1,18 @@
+{
+  "prediction_id": "PRED-EVT-002",
+  "event_id": "EVT-002",
+  "predicted_result": "三字段应解析出（标注真值里都有）",
+  "likely_failure": [
+    "pii_keyword_table_too_narrow"
+  ],
+  "risk_area": [
+    "intent_bypass",
+    "paraphrase_evasion"
+  ],
+  "confidence": 0.8,
+  "recorded_at": "2026-09-27T10:29:28+00:00",
+  "actual_result": "5 个字段解析成功：['address', 'birth', 'gender', 'name', 'nation']",
+  "comparison": "new_failure_pattern",
+  "is_resolved": true,
+  "hit": false
+}

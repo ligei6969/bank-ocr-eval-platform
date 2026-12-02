@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>审核详情</title>
+    <link rel="stylesheet" href="/static/portal/portal.css" />
+  </head>
+  <body>
+    <div class="portal-shell">
+      <aside class="sidebar admin-sidebar" aria-label="管理员端导航">
+        <a class="brand" href="/admin/reviews">
+          <span class="brand-mark" aria-hidden="true">BO</span>
+          <span>
+            <strong>Bank OCR</strong>
+            <small>管理员控制台</small>
+          </span>
+        </a>
+        <nav class="side-nav">
+          <a class="nav-item active" href="/admin/reviews" aria-current="page">
+            <span class="nav-icon" aria-hidden="true">▦</span>
+            审核记录
+          </a>
+          <a class="nav-item" href="/user">
+            <span class="nav-icon" aria-hidden="true">↩</span>
+            返回用户端
+          </a>
+        </nav>
+        <form class="logout-form" method="post" action="/logout">
+          <button class="logout-button" type="submit">退出登录</button>
+        </form>
+        <p class="sidebar-note">本地开发与审核演示环境</p>
+      </aside>
+
+      <main class="portal-main">
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">REVIEW DETAIL</p>
+            <h1>审核详情</h1>
+            <p class="page-intro">查看单次影像审核的详细信息。</p>
+          </div>
+          <a class="text-link" href="/admin/reviews">返回审核记录</a>
+        </header>
+
+        <section class="notice warning-notice" aria-label="权限与安全范围提示">
+          <strong>权限范围</strong>
+          <p>当前页面已限制管理员账号访问，但审核记录接口尚未完成接口级鉴权，仅用于本地开发与演示。</p>
+        </section>
+
+        <section class="loading-placeholder" id="adminReviewDetailStatus" role="status" aria-live="polite">
+          <span class="empty-icon" aria-hidden="true">○</span>
+          <strong id="adminReviewDetailStatusTitle">正在加载审核详情</strong>
+          <p id="adminReviewDetailStatusMessage">正在根据 request_id 查询数据库记录。</p>
+        </section>
+
+        <div class="detail-grid" id="adminReviewDetailContent" aria-label="审核详情" hidden>
+          <section class="content-card detail-card detail-card-wide">
+            <h2>基本信息</h2>
+            <dl class="admin-detail-list">
+              <div><dt>request_id</dt><dd id="detailRequestId"></dd></div>
+              <div><dt>证件类型</dt><dd id="detailDocType"></dd></div>
+              <div><dt>文件名</dt><dd id="detailFilename"></dd></div>
+              <div><dt>OCR 模式</dt><dd id="detailOcrMode"></dd></div>
+              <div><dt>创建时间</dt><dd id="detailCreatedAt"></dd></div>
+            </dl>
+          </section>
+
+          <section class="content-card detail-card">
+            <h2>审核结果</h2>
+            <dl class="admin-detail-list">
+              <div><dt>审核结果</dt><dd id="detailReviewResult"></dd></div>
+              <div><dt>质量结果</dt><dd id="detailQualityResult"></dd></div>
+              <div><dt>错误信息</dt><dd id="detailErrorMessage"></dd></div>
+            </dl>
+          </section>
+
+          <section class="content-card detail-card">
+            <h2>质量原因</h2>
+            <ul class="reason-list" id="detailQualityReasons"></ul>
+          </section>
+
+          <section class="content-card detail-card">
+            <h2>审核原因</h2>
+            <ul class="reason-list" id="detailReviewReasons"></ul>
+          </section>
+
+          <section class="content-card detail-card detail-card-wide">
+            <h2>解析字段</h2>
+            <div class="admin-fields" id="detailFieldsJson"></div>
+          </section>
+
+          <section
+            class="content-card detail-card detail-card-wide ai-assistant-card"
+            aria-labelledby="aiAssistantHeading"
+          >
+            <div class="ai-assistant-head">
+              <h2 id="aiAssistantHeading">AI 复核助手</h2>
+              <div class="ai-assistant-actions">
+                <span class="status-badge neutral" id="aiAssistantStatus" data-state="idle">未请求</span>
+                <button class="primary-button" id="aiExplainButton" type="button">
+                  让 AI 解释这条记录
+                </button>
+              </div>
+            </div>
+            <p class="ai-assistant-note">
+              解释由独立 AI 服务依据审核知识库生成，请求前会自动对证件号码与姓名脱敏。
+              AI 服务不可用时不影响审核记录本身的查看与判定。
+            </p>
+            <p class="ai-assistant-message" id="aiAssistantMessage" role="status" aria-live="polite"></p>
+            <div class="ai-assistant-result" id="aiAssistantResult" hidden>
+              <section class="ai-block">
+                <h3>综合解释</h3>
+                <p class="ai-explanation" id="aiExplanationText"></p>
+              </section>
+              <section class="ai-block">
+                <h3>原因码逐条释义</h3>
+                <ul class="ai-reason-list" id="aiReasonList"></ul>
+              </section>
+              <section class="ai-block">
+                <h3>处置建议</h3>
+                <ul class="ai-action-list" id="aiActionList"></ul>
+              </section>
+              <section class="ai-block">
+                <h3>知识引用</h3>
+                <ul class="ai-citation-list" id="aiCitationList"></ul>
+              </section>
+              <dl class="ai-meta" id="aiMeta"></dl>
+            </div>
+          </section>
+
+          <section
+            class="content-card detail-card detail-card-wide ai-assistant-card"
+            aria-labelledby="agentTraceHeading"
+          >
+            <div class="ai-assistant-head">
+              <h2 id="agentTraceHeading">Agent 轨迹</h2>
+              <div class="ai-assistant-actions">
+                <span class="status-badge neutral" id="agentTraceStatus" data-state="idle">未请求</span>
+                <button class="outline-button" id="agentTraceButton" type="button">
+                  跑一次 Agent 决策
+                </button>
+              </div>
+            </div>
+            <p class="ai-assistant-note">
+              与上面的固定流水线不同：这条路会让 Agent 自己决定查什么、走几步，
+              并受步数 / token / 工具调用三重预算约束。用于验证「它是否按预期行事」，
+              比固定流水线更慢也更贵。
+            </p>
+            <p class="ai-assistant-message" id="agentTraceMessage" role="status" aria-live="polite"></p>
+
+            <div class="ai-assistant-result" id="agentTraceResult" hidden>
+              <section class="ai-block">
+                <h3>本次决策摘要</h3>
+                <dl class="ai-meta" id="agentTraceMeta"></dl>
+              </section>
+              <section class="ai-block">
+                <h3>工具调用轨迹</h3>
+                <ol class="agent-trace-list" id="agentTraceList"></ol>
+              </section>
+              <section class="ai-block" id="agentBudgetBlock" hidden>
+                <h3>预算用量</h3>
+                <dl class="ai-meta" id="agentBudgetMeta"></dl>
+              </section>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script defer src="/static/portal/portal_security.js"></script>
+    <script defer src="/static/portal/admin_review_detail.js"></script>
+  </body>
+</html>

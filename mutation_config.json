@@ -1,0 +1,7 @@
+{
+  "module": "app/users.py",
+  "tests": ["tests"],
+  "workers": 6,
+  "per_mutant_timeout": 600,
+  "fresh_journal": true
+}

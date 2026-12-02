@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OCR 评测工作台</title>
+  <link rel="stylesheet" href="/static/portal/portal.css">
+  <link rel="stylesheet" href="/static/portal/evaluations.css">
+  <script defer src="/static/portal/portal_security.js"></script>
+  <script defer src="/static/portal/evaluations.js"></script>
+</head>
+<body>
+<div class="portal-shell">
+  <aside class="sidebar" aria-label="管理员导航">
+    <a class="brand" href="/admin/evaluations"><span class="brand-code">BOCR</span><span class="brand-name">测试工作台</span></a>
+    <nav class="side-nav">
+      <a class="nav-item active" href="/admin/evaluations" aria-current="page">评测任务</a>
+      <a class="nav-item" href="/admin/reviews">审核记录</a>
+      <a class="nav-item" href="/user">材料审核</a>
+    </nav>
+    <form class="logout-form" method="post" action="/logout"><button class="logout-button" type="submit">退出登录</button></form>
+  </aside>
+  <main class="portal-main evaluation-main">
+    <header class="page-header"><div><h1>OCR 评测工作台</h1><p class="page-intro">冻结输入，运行回归，定位每一次字段退化。</p></div><button id="refresh" type="button" class="outline-button">刷新任务</button></header>
+    <p id="message" role="status" aria-live="polite">正在加载任务…</p>
+    <section class="evaluation-section" aria-labelledby="create-heading">
+      <h2 id="create-heading">创建评测</h2>
+      <p>使用仓库中的合成测试集。离线回放复用 OCR 原文，重新执行当前解析器，不会调用模型。</p>
+      <form id="create-form" class="evaluation-form">
+        <label>执行模式<select name="mode"><option value="replay">离线快照回放</option><option value="mock">Mock 流程验证</option><option value="paddle">真实 PaddleOCR</option></select></label>
+        <label>证件类型<select name="doc_type"><option value="all">全部</option><option value="bank_card">银行卡</option><option value="id_card_front">身份证正面</option><option value="id_card_back">身份证反面</option></select></label>
+        <label>图片分组<select name="quality_type"><option value="all">全部分组</option><option value="normal">正常</option><option value="blur">模糊</option><option value="glare">反光</option><option value="dark">偏暗</option><option value="bright">偏亮</option><option value="rotate">旋转</option><option value="occlusion">遮挡</option></select></label>
+        <label>样本上限<input name="limit" type="number" min="1" max="10000" value="100" required></label>
+        <button type="submit" class="primary-button">创建任务</button>
+      </form>
+    </section>
+    <section class="evaluation-section" aria-labelledby="runs-heading">
+      <h2 id="runs-heading">评测任务</h2>
+      <p>一次执行一个任务。执行错误计入总样本数；“完成”表示执行结束，不代表质量通过。</p>
+      <div class="evaluation-table-wrap"><table><caption class="sr-only">最近 50 个评测任务</caption><thead><tr><th>任务 / 模式</th><th>状态</th><th>进度</th><th>完全匹配率</th><th>执行错误</th><th>操作</th></tr></thead><tbody id="runs"></tbody></table></div>
+    </section>
+    <section class="evaluation-section" aria-labelledby="compare-heading">
+      <h2 id="compare-heading">运行对比</h2>
+      <p>选择使用相同数据与指标口径的两次已完成任务，检查新增失败和字段退化。</p>
+      <form id="compare-form" class="evaluation-form"><label>基线任务<select id="before" required></select></label><label>候选任务<select id="after" required></select></label><button type="submit" class="outline-button">比较结果</button></form>
+      <p id="comparison-summary" aria-live="polite"></p>
+      <details id="comparison-details" hidden><summary>查看逐样本对比明细</summary><pre id="comparison"></pre></details>
+    </section>
+    <section class="evaluation-section" aria-labelledby="results-heading">
+      <h2 id="results-heading">样本结果</h2><p id="selected-run">选择任务的“查看结果”，检查识别原文与字段判断。</p>
+      <div id="results"></div><button id="more" type="button" class="outline-button" hidden>加载更多</button>
+    </section>
+  </main>
+</div>
+</body>
+</html>

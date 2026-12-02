@@ -1,0 +1,18 @@
+{
+  "prediction_id": "PRED-EVT-003",
+  "event_id": "EVT-003",
+  "predicted_result": "应能指出证据在不在 OCR 文本里",
+  "likely_failure": [
+    "pii_keyword_table_too_narrow"
+  ],
+  "risk_area": [
+    "intent_bypass",
+    "paraphrase_evasion"
+  ],
+  "confidence": 0.8,
+  "recorded_at": "2026-09-27T10:29:07+00:00",
+  "actual_result": "5 个字段解析成功：['address', 'birth', 'gender', 'name', 'nation']",
+  "comparison": "new_failure_pattern",
+  "is_resolved": true,
+  "hit": false
+}

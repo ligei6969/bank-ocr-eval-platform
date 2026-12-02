@@ -1,0 +1,33 @@
+{
+  "candidate_id": "CTE-004",
+  "type": "NEW_TEST",
+  "title": "严重退化必须压过字段缺失",
+  "evidence": [
+    "EVT-004"
+  ],
+  "surface": "adjudication",
+  "proposed_change": "调整 app/rule_check.py 的判定顺序：severe_reasons 先判，且不受 missing_reasons 影响；字段缺失项仍保留在原因码里。\n新增两条测试：严重度 + 字段全缺 → reject 且 severe 排在原因码最前；以及真实快照样本（variance 1.08）的回归。\n**CTE-3 已落地该修复**，并修掉了那条断言过弱、实际在为一个 bug 背书的旧测试。",
+  "created_at": "2026-09-27T14:50:44+00:00",
+  "status": "validated",
+  "checks": {
+    "executable": "pass",
+    "reproduces_before_fix": "pass",
+    "passes_after_fix": "pass",
+    "full_regression": "pass"
+  },
+  "validated_at": "2026-09-27T14:50:44+00:00",
+  "rejected_reason": "",
+  "approver": "jb",
+  "produced_asset": "test_evolution/validated/CTE-004.md",
+  "required_checks": [
+    "executable",
+    "reproduces_before_fix",
+    "passes_after_fix",
+    "full_regression"
+  ],
+  "is_machine_validated": true,
+  "needs_human_review": true,
+  "is_proposal_only": false,
+  "is_elevated": true,
+  "can_promote": false
+}
